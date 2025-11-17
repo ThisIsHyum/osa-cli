@@ -14,10 +14,10 @@ func InitConfig(cfgFile string, cmd *cobra.Command) error {
 	if cfgFile != "" {
 		viper.SetConfigFile(cfgFile)
 	} else {
-		home, err := os.UserHomeDir()
+		config, err := os.UserConfigDir()
 		cobra.CheckErr(err)
 		viper.AddConfigPath(".")
-		viper.AddConfigPath(home + "/.osa-cli")
+		viper.AddConfigPath(config + "/.osa-cli")
 		viper.SetConfigName("osa-cli")
 		viper.SetConfigType("yaml")
 	}

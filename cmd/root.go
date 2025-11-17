@@ -29,7 +29,7 @@ func Execute() {
 }
 
 func init() {
-	rootCmd.PersistentFlags().String("config", "", "config file (default is $HOME/.osa-cli.yaml)")
+	rootCmd.PersistentFlags().String("config", "", "config file (default is $HOME/.config/osa-cli/osa-cli.yaml)")
 	rootCmd.AddCommand(
 		admin.AdminCmd,
 		collegesCmd,
