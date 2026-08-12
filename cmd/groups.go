@@ -4,7 +4,7 @@ import (
 	"context"
 
 	"github.com/ThisIsHyum/osago"
-	"github.com/ThisIsHyum/osago/types"
+	"github.com/ThisIsHyum/osago/models"
 	"github.com/jedib0t/go-pretty/v6/table"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
@@ -17,8 +17,8 @@ var groupsCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		ctx := context.Background()
 		client := osago.NewClient(viper.GetString("url"), config.Timeout)
-		campusId := viper.GetUint("campusId")
-		groupId := viper.GetUint("groupId")
+		campusId := viper.GetInt64("campusId")
+		groupId := viper.GetInt64("groupId")
 		name := viper.GetString("name")
 		switch {
 		case groupId != 0:
@@ -43,12 +43,12 @@ var groupsCmd = &cobra.Command{
 }
 
 func init() {
-	groupsCmd.Flags().Uint("campusId", 0, "id of campus")
-	groupsCmd.Flags().Uint("groupId", 0, "id of group")
+	groupsCmd.Flags().Int64("campusId", 0, "id of campus")
+	groupsCmd.Flags().Int64("groupId", 0, "id of group")
 	groupsCmd.Flags().String("name", "", "name of group")
 }
 
-func printGroups(cmd *cobra.Command, groups ...types.StudentGroup) {
+func printGroups(cmd *cobra.Command, groups ...*models.DtoStudentGroupResponse) {
 	tbl := table.NewWriter()
 	tbl.AppendHeader(table.Row{"ID", "NAME", "CAMPUS_ID"})
 	for _, group := range groups {

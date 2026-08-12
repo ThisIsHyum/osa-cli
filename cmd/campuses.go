@@ -4,7 +4,7 @@ import (
 	"context"
 
 	"github.com/ThisIsHyum/osago"
-	"github.com/ThisIsHyum/osago/types"
+	"github.com/ThisIsHyum/osago/models"
 	"github.com/jedib0t/go-pretty/v6/table"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
@@ -18,8 +18,8 @@ var campusesCmd = &cobra.Command{
 		ctx := context.Background()
 
 		client := osago.NewClient(viper.GetString("url"), config.Timeout)
-		campusId := viper.GetUint("campusId")
-		collegeId := viper.GetUint("collegeId")
+		campusId := viper.GetInt64("campusId")
+		collegeId := viper.GetInt64("collegeId")
 		name := viper.GetString("name")
 		if campusId != 0 && (name != "" || collegeId != 0) {
 			cobra.CheckErr("please use only one of --campusId or --name and --collegeId")
@@ -48,16 +48,16 @@ var campusesCmd = &cobra.Command{
 }
 
 func init() {
-	campusesCmd.Flags().Uint("collegeId", 0, "id of college")
-	campusesCmd.Flags().Uint("campusId", 0, "id of campus")
+	campusesCmd.Flags().Int64("collegeId", 0, "id of college")
+	campusesCmd.Flags().Int64("campusId", 0, "id of campus")
 	campusesCmd.Flags().String("name", "", "name of campus")
 }
 
-func printCampuses(cmd *cobra.Command, campuses ...types.Campus) {
+func printCampuses(cmd *cobra.Command, campuses ...*models.DtoCampusResponse) {
 	tbl := table.NewWriter()
 	tbl.AppendHeader(table.Row{"ID", "NAME", "GROUPS"})
 	for _, campus := range campuses {
-		tbl.AppendRow(table.Row{campus.CampusID, campus.Name, sliceToString(campus.StudentGroups)})
+		tbl.AppendRow(table.Row{campus.CampusID, campus.Name, groupsToString(campus.Groups)})
 		tbl.AppendSeparator()
 	}
 	cmd.Println(tbl.Render())

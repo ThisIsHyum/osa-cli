@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/ThisIsHyum/osago"
-	"github.com/ThisIsHyum/osago/types"
+	"github.com/ThisIsHyum/osago/models"
 	"github.com/jedib0t/go-pretty/v6/table"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
@@ -19,14 +19,14 @@ var schedulesCmd = &cobra.Command{
 	Short: "get schedules",
 	Run: func(cmd *cobra.Command, args []string) {
 		ctx := context.Background()
-		groupId := viper.GetUint("groupId")
+		groupId := viper.GetInt64("groupId")
 		client := osago.NewClient(viper.GetString("url"), config.Timeout)
 
 		if groupId == 0 {
 			cobra.CheckErr("provide --groupId or write to config")
 		}
 
-		var schedules []types.Schedule
+		var schedules []*models.DtoScheduleResponse
 
 		date := viper.GetString("date")
 		week := viper.GetString("week")
@@ -40,13 +40,13 @@ var schedulesCmd = &cobra.Command{
 
 		switch {
 		case date != "":
-			d, err := time.Parse("01-02-2006", date)
+			d, err := time.Parse("02-01-2006", date)
 			cobra.CheckErr(err)
 			schedule, err := client.GetScheduleForDate(ctx, groupId, d)
 			cobra.CheckErr(err)
 			schedules = append(schedules, schedule)
 		case day != "":
-			var schedule types.Schedule
+			var schedule *models.DtoScheduleResponse
 			var err error
 			switch day {
 			case "today":
@@ -63,7 +63,7 @@ var schedulesCmd = &cobra.Command{
 			cobra.CheckErr(err)
 			weekday := d.Weekday()
 
-			var schedule types.Schedule
+			var schedule *models.DtoScheduleResponse
 			switch week {
 			case "previous":
 				schedule, err = client.GetScheduleForWeekdayOfPreviousWeek(ctx, groupId, weekday)
@@ -97,28 +97,28 @@ var schedulesCmd = &cobra.Command{
 		group, err := client.GetGroup(ctx, groupId)
 		cobra.CheckErr(err)
 
-		printSchedules(cmd, group, schedules...)
+		printSchedules(cmd, group.Name, schedules...)
 	},
 }
 
 func init() {
-	schedulesCmd.Flags().Uint("groupId", 0, "id of group")
+	schedulesCmd.Flags().Int64("groupId", 0, "id of group")
 	schedulesCmd.Flags().String("date", "", "date of schedule")
 	schedulesCmd.Flags().String("week", "", "")
 	schedulesCmd.Flags().String("weekday", "", "")
 	schedulesCmd.Flags().String("day", "", "")
 }
 
-func printSchedules(cmd *cobra.Command, groupName fmt.Stringer, schedules ...types.Schedule) {
+func printSchedules(cmd *cobra.Command, groupName string, schedules ...*models.DtoScheduleResponse) {
 	for _, schedule := range schedules {
 		tbl := table.NewWriter()
-		tbl.AppendHeader(table.Row{groupName, "", "", schedule.Date.Format("2006-01-02")})
+		tbl.AppendHeader(table.Row{groupName, "", "", schedule.Date})
 		tbl.AppendHeader(table.Row{"TITLE", "TEACHER", "CABINET", "BEGINS", "ENDS"})
 		tbl.SetColumnConfigs([]table.ColumnConfig{{Name: "TITLE", WidthMax: 60}})
 		for _, lesson := range schedule.Lessons {
 			teacher := strings.ReplaceAll(lesson.Teacher, "/", "\n")
 			cabinet := strings.ReplaceAll(lesson.Cabinet, "/", "\n")
-			tbl.AppendRow(table.Row{lesson.Title, teacher, cabinet, lesson.StartTime.Format("15:04"), lesson.EndTime.Format("15:04")})
+			tbl.AppendRow(table.Row{lesson.Title, teacher, cabinet, lesson.StartTime, lesson.EndTime})
 			tbl.AppendSeparator()
 		}
 		cmd.Println(tbl.Render())

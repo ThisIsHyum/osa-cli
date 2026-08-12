@@ -19,9 +19,9 @@ var deleteParserCmd = &cobra.Command{
 		url := viper.GetString("url")
 		token := viper.GetString("token")
 		client := osago.NewAdminClient(url, token, config.Timeout)
-		id, err := strconv.ParseUint(args[0], 10, 64)
+		id, err := strconv.ParseInt(args[0], 10, 64)
 		cobra.CheckErr(err)
-		err = client.DeleteParser(ctx, uint(id))
+		err = client.DeleteParser(ctx, id)
 		cobra.CheckErr(err)
 		cmd.Println("successful deleted")
 	},

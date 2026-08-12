@@ -1,11 +1,11 @@
 package cmd
 
 import (
-	"fmt"
 	"log/slog"
 	"os"
 	"strings"
 
+	"github.com/ThisIsHyum/osago/models"
 	"github.com/spf13/cobra"
 	"github.com/thisishyum/osa-cli/cmd/admin"
 	"github.com/thisishyum/osa-cli/config"
@@ -39,13 +39,18 @@ func init() {
 	)
 }
 
-func sliceToString[S fmt.Stringer](strs []S) string {
-	s := strings.Builder{}
-	for _, str := range strs {
-		s.WriteString(str.String() + "\n")
+func groupsToString(groups []*models.DtoStudentGroupResponse) string {
+	names := make([]string, 0, len(groups))
+	for _, group := range groups {
+		names = append(names, group.Name)
 	}
-	if s.Len() == 0 {
-		return ""
+	return strings.Join(names, "\n")
+}
+
+func campusesToString(campuses []*models.DtoCampusResponse) string {
+	names := make([]string, 0, len(campuses))
+	for _, campus := range campuses {
+		names = append(names, campus.Name)
 	}
-	return s.String()[:s.Len()-1]
+	return strings.Join(names, "\n")
 }
