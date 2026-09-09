@@ -3,7 +3,7 @@ module github.com/thisishyum/osa-cli
 go 1.25.0
 
 require (
-	github.com/ThisIsHyum/osago v0.3.1
+	github.com/ThisIsHyum/osago v0.5.0
 	github.com/jedib0t/go-pretty/v6 v6.7.1
 	github.com/spf13/cobra v1.10.1
 	github.com/spf13/viper v1.21.0

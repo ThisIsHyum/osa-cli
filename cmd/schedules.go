@@ -42,7 +42,7 @@ var schedulesCmd = &cobra.Command{
 		case date != "":
 			d, err := time.Parse("02-01-2006", date)
 			cobra.CheckErr(err)
-			schedule, err := client.GetScheduleForDate(ctx, groupId, d)
+			schedule, err := client.GetScheduleForDate(ctx, groupId, d, osago.ScheduleFilter{})
 			cobra.CheckErr(err)
 			schedules = append(schedules, schedule)
 		case day != "":
@@ -50,9 +50,9 @@ var schedulesCmd = &cobra.Command{
 			var err error
 			switch day {
 			case "today":
-				schedule, err = client.GetScheduleForToday(ctx, groupId)
+				schedule, err = client.GetScheduleForToday(ctx, groupId, osago.ScheduleFilter{})
 			case "tomorrow":
-				schedule, err = client.GetScheduleForTomorrow(ctx, groupId)
+				schedule, err = client.GetScheduleForTomorrow(ctx, groupId, osago.ScheduleFilter{})
 			default:
 				err = fmt.Errorf("day must be one of: today, tomorrow")
 			}
@@ -66,11 +66,11 @@ var schedulesCmd = &cobra.Command{
 			var schedule *models.DtoScheduleResponse
 			switch week {
 			case "previous":
-				schedule, err = client.GetScheduleForWeekdayOfPreviousWeek(ctx, groupId, weekday)
+				schedule, err = client.GetScheduleForWeekdayOfPreviousWeek(ctx, groupId, weekday, osago.ScheduleFilter{})
 			case "current", "":
-				schedule, err = client.GetScheduleForWeekday(ctx, groupId, weekday)
+				schedule, err = client.GetScheduleForWeekday(ctx, groupId, weekday, osago.ScheduleFilter{})
 			case "next":
-				schedule, err = client.GetScheduleForWeekdayOfNextWeek(ctx, groupId, weekday)
+				schedule, err = client.GetScheduleForWeekdayOfNextWeek(ctx, groupId, weekday, osago.ScheduleFilter{})
 			default:
 				err = fmt.Errorf("week must be one of: previous, current, next")
 			}
@@ -80,11 +80,11 @@ var schedulesCmd = &cobra.Command{
 			var err error
 			switch week {
 			case "previous":
-				schedules, err = client.GetSchedulesForPreviousWeek(ctx, groupId)
+				schedules, err = client.GetSchedulesForPreviousWeek(ctx, groupId, osago.ScheduleFilter{})
 			case "current":
-				schedules, err = client.GetSchedulesForCurrentWeek(ctx, groupId)
+				schedules, err = client.GetSchedulesForCurrentWeek(ctx, groupId, osago.ScheduleFilter{})
 			case "next":
-				schedules, err = client.GetSchedulesForNextWeek(ctx, groupId)
+				schedules, err = client.GetSchedulesForNextWeek(ctx, groupId, osago.ScheduleFilter{})
 			default:
 				err = fmt.Errorf("week must be one of: previous, current, next")
 			}
